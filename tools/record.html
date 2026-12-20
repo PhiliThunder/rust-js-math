@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>js-math: record this browser</title>
+<p>Records what this browser's JavaScript engine computes. Nothing is uploaded.<br>Besides the results, the file says only this: <code id="meta"></code></p>
+<button id="go">Record and save</button>
+<script src="record.js"></script>
+<script>
+// The browser's version, and the operating system, because V8 takes some functions from there.
+const agent = navigator.userAgent;
+const meta = JSON.stringify({$meta: {
+  host: 'browser',
+  version: (agent.match(/(Edg|OPR|Chrome|Firefox|Version)\/[\d.]+/g) || []).join(' '),
+  system: (agent.match(/Windows|Android|CrOS|Mac OS X|Linux/) || ['unknown'])[0],
+}});
+document.getElementById('meta').textContent = meta;
+document.getElementById('go').onclick = function () {
+  const text = meta + '\n' + recordMath() + '\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text]));
+  a.download = 'browser.jsonl';
+  a.click();
+};
+</script>

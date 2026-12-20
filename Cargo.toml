@@ -1,0 +1,19 @@
+[package]
+name = "js-math"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.83"
+publish = false # only on GitHub for now; remove this line to publish the crate
+description = "JavaScript Math for Rust, bit-exact to V8 (Node.js 24, Chromium 158/159): Math.pow, exp, sin, log, %, toFixed, parseFloat, String(x), Array sort. For porting JavaScript to Rust when f64 results differ in the last digit."
+license = "MIT AND BSD-3-Clause AND Apache-2.0 WITH LLVM-exception AND Python-2.0"
+repository = "https://github.com/PhiliThunder/rust-js-math"
+readme = "README.md"
+keywords = ["javascript", "math", "v8", "nodejs", "deterministic"]
+categories = ["mathematics", "algorithms"]
+# The recordings are over 40 MB: a package made with `cargo package` leaves them out.
+exclude = ["/tests", "/examples", "/tools", "/.github"]
+
+[dependencies]
+
+[profile.test]
+opt-level = 2

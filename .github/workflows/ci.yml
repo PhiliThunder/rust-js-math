@@ -1,0 +1,50 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest] # macos-latest is ARM
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release
+      - run: cargo clippy --release --all-targets -- -D warnings
+      - run: cargo fmt --check
+  # The oldest supported Rust version.
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.83 --profile minimal
+      - run: cargo +1.83 test --release
+  # 32-bit, and without fused multiply-add instructions.
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: rustup target add wasm32-wasip1
+      - run: cargo test --release --target wasm32-wasip1 --test vectors
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUNNER: node tools/wasi-run.mjs
+  # Informative: does Node on this runner match a module? Only Windows x64 is known to.
+  record:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.1
+      - run: node tools/record.js out.jsonl
+      - run: cargo run --release --example check -- out.jsonl
