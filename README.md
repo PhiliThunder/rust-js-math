@@ -1,4 +1,4 @@
-# js-math
+# js-math for Rust
 
 JavaScript's `Math` for Rust, bit-exact to V8, the engine in Node.js, Chrome and Edge. It also covers `%`, `x | 0`,
 `String(x)`, `toFixed`, `toPrecision`, `parseFloat`, `parseInt` and the order of `Array.prototype.sort`.
