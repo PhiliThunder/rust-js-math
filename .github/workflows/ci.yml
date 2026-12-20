@@ -33,18 +33,27 @@ jobs:
       - run: cargo test --release --target wasm32-wasip1 --test vectors
         env:
           CARGO_TARGET_WASM32_WASIP1_RUNNER: node tools/wasi-run.mjs
-  # Informative: does Node on this runner match a module? Only Windows x64 is known to.
+  # Does Node on this runner match a module? On Windows x64 it must. Elsewhere it is expected to differ, so that only
+  # gives a notice.
   record:
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24.14.1
       - run: node tools/record.js out.jsonl
-      - run: cargo run --release --example check -- out.jsonl
+      - name: Compare with the modules
+        shell: bash
+        run: |
+          code=0
+          cargo run --release --example check -- out.jsonl || code=$?
+          if [ "$code" = 1 ] && [ "$RUNNER_OS" != Windows ]; then
+            echo "::notice::Node on $RUNNER_OS matches no module, as expected"
+            exit 0
+          fi
+          exit "$code"
